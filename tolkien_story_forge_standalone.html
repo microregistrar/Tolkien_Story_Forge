@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Tolkien Story Forge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --ink:#1a1410;--parchment:#f5eedf;--vellum:#ede4cf;--aged:#d6c9a8;
+  --shadow:rgba(26,20,16,0.15);--deep:#2c1f0e;--gold:#8a6c2a;--gold-lt:#c9a84c;
+  --rust:#7a3b1e;--grey:#6b5e4a;--border:rgba(138,108,42,0.25);--radius:6px;
+  --font-display:'Cinzel',serif;--font-body:'Cormorant Garamond',serif;--font-prose:'IM Fell English',serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{
+  background:var(--parchment);
+  background-image:
+    radial-gradient(ellipse at 20% 10%,rgba(210,185,130,.4) 0%,transparent 60%),
+    radial-gradient(ellipse at 80% 90%,rgba(185,160,100,.3) 0%,transparent 55%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  min-height:100vh;color:var(--ink);font-family:var(--font-body);
+}
+.page{max-width:1060px;margin:0 auto;padding:2rem 1.25rem 4rem}
+
+/* Header */
+.site-header{text-align:center;padding:2.5rem 0 2rem;border-bottom:1px solid var(--border);margin-bottom:2rem}
+.rune-bar{display:flex;justify-content:center;gap:.9rem;margin-bottom:1.2rem;opacity:.45}
+.rune-bar svg{width:18px;height:18px}
+h1{font-family:var(--font-display);font-size:clamp(1.8rem,5vw,3rem);font-weight:600;letter-spacing:.12em;color:var(--deep);line-height:1.1}
+.tagline{font-family:var(--font-body);font-style:italic;color:var(--grey);font-size:1.05rem;margin-top:.5rem;font-weight:300}
+.ornament{display:block;text-align:center;font-size:1.3rem;color:var(--gold);margin-top:1rem;opacity:.7}
+
+/* Config panel */
+.config-panel{background:var(--vellum);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.2rem;margin-bottom:1.5rem;box-shadow:0 1px 6px var(--shadow)}
+.config-title{font-family:var(--font-display);font-size:.68rem;letter-spacing:.1em;color:var(--grey);text-transform:uppercase;margin-bottom:.85rem}
+
+.provider-tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.95rem}
+.ptab{display:flex;align-items:center;gap:.4rem;padding:.38rem .85rem;border:1px solid var(--border);border-radius:20px;font-family:var(--font-body);font-size:.88rem;color:var(--grey);background:rgba(245,238,223,.5);cursor:pointer;transition:all .12s;user-select:none}
+.ptab:hover{border-color:var(--gold-lt);color:var(--ink)}
+.ptab.active{background:var(--deep);border-color:var(--deep);color:var(--gold-lt);font-weight:500}
+.ptab .dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.6;flex-shrink:0}
+
+.config-row{display:grid;grid-template-columns:1fr 1fr auto;gap:.6rem;align-items:end}
+@media(max-width:600px){.config-row{grid-template-columns:1fr}}
+.config-field label{display:block;font-family:var(--font-display);font-size:.65rem;letter-spacing:.08em;color:var(--grey);text-transform:uppercase;margin-bottom:.35rem}
+.config-field input,.config-field select{width:100%;padding:.5rem .7rem;border:1px solid var(--border);border-radius:var(--radius);background:rgba(245,238,223,.7);color:var(--ink);font-family:var(--font-body);font-size:.95rem;transition:border-color .15s}
+.config-field input:focus,.config-field select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(138,108,42,.1)}
+.config-field input[type="password"]{font-family:'Courier New',monospace;font-size:.82rem}
+
+.key-toggle-btn{padding:.5rem .75rem;border:1px solid var(--border);border-radius:var(--radius);background:transparent;font-size:.75rem;font-family:var(--font-body);color:var(--grey);cursor:pointer;transition:all .1s;white-space:nowrap;align-self:end}
+.key-toggle-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+.custom-row{display:none;margin-top:.6rem}
+.custom-row.show{display:block}
+.config-note{font-size:.75rem;font-style:italic;color:var(--grey);margin-top:.55rem;line-height:1.5}
+.config-note a{color:var(--gold)}
+
+/* Forge layout */
+.forge-layout{display:grid;grid-template-columns:380px 1fr;gap:1.5rem;align-items:start}
+@media(max-width:780px){.forge-layout{grid-template-columns:1fr}}
+
+/* Form panel */
+.form-panel{background:var(--vellum);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem;box-shadow:0 2px 12px var(--shadow),inset 0 1px 0 rgba(255,255,255,.6)}
+.field{margin-bottom:1.1rem}
+.field-label{display:block;font-family:var(--font-display);font-size:.68rem;letter-spacing:.1em;color:var(--grey);margin-bottom:.45rem;text-transform:uppercase}
+.req{color:var(--rust)}
+input[type="text"],textarea{width:100%;padding:.55rem .75rem;border:1px solid var(--border);border-radius:var(--radius);background:rgba(245,238,223,.7);color:var(--ink);font-family:var(--font-body);font-size:1rem;line-height:1.5;transition:border-color .15s,box-shadow .15s}
+input[type="text"]:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(138,108,42,.12)}
+textarea{resize:vertical;min-height:72px}
+.hint{font-size:.78rem;color:var(--grey);font-style:italic;margin-top:.3rem}
+
+.chip-row{display:flex;flex-wrap:wrap;gap:.45rem}
+.chip{padding:.4rem .85rem;border:1px solid var(--border);border-radius:20px;font-family:var(--font-body);font-size:.9rem;color:var(--grey);background:rgba(245,238,223,.5);cursor:pointer;transition:all .12s;user-select:none}
+.chip:hover{border-color:var(--gold-lt);color:var(--ink)}
+.chip.active{background:var(--deep);border-color:var(--deep);color:var(--gold-lt);font-weight:500}
+
+.tone-grid{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.tone-card{padding:.55rem .7rem;border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:all .12s;background:rgba(245,238,223,.5);user-select:none}
+.tone-card:hover{border-color:var(--gold-lt)}
+.tone-name{font-family:var(--font-body);font-weight:500;font-size:.92rem;color:var(--ink)}
+.tone-desc{font-size:.75rem;color:var(--grey);font-style:italic;margin-top:.15rem}
+.tone-card.t-happy{border-color:#4a7c2e;background:#eef5e4}.tone-card.t-happy .tone-name{color:#2a5010}.tone-card.t-happy .tone-desc{color:#3d6a1a}
+.tone-card.t-moderate{border-color:#8a6c2a;background:#f7f0de}.tone-card.t-moderate .tone-name{color:#5a4010}.tone-card.t-moderate .tone-desc{color:#7a5c1e}
+.tone-card.t-significant{border-color:#8a3a1e;background:#f7ece8}.tone-card.t-significant .tone-name{color:#6a2810}.tone-card.t-significant .tone-desc{color:#8a3a1e}
+.tone-card.t-grim{border-color:#4a1e1e;background:#f0e8e8}.tone-card.t-grim .tone-name{color:#3a1010}.tone-card.t-grim .tone-desc{color:#6a2828}
+
+.len-row{display:flex;align-items:center;gap:.7rem}
+.len-row input[type="range"]{flex:1;-webkit-appearance:none;background:var(--aged);height:3px;border-radius:2px;outline:none;cursor:pointer}
+.len-row input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--deep);border:2px solid var(--gold);cursor:pointer}
+.len-label{font-size:.78rem;color:var(--grey);white-space:nowrap;font-style:italic;min-width:110px;text-align:right}
+.divider{height:1px;background:var(--border);margin:1.1rem 0}
+
+.warn-box{display:none;background:#fdf4e3;border:1px solid #b8860b;border-radius:var(--radius);padding:.85rem 1rem;margin-bottom:1rem;font-size:.88rem;color:#5a3c00;line-height:1.5}
+.warn-box.show{display:block}
+.warn-title{font-family:var(--font-display);font-size:.75rem;letter-spacing:.07em;font-weight:600;margin-bottom:.4rem;color:#7a4a00}
+.warn-btns{display:flex;gap:.5rem;margin-top:.65rem;flex-wrap:wrap}
+.wb{padding:.35rem .8rem;border-radius:var(--radius);font-size:.8rem;font-family:var(--font-body);cursor:pointer;border:1px solid #b8860b;color:#5a3c00;background:transparent;transition:background .1s}
+.wb:hover{background:rgba(184,134,11,.12)}
+.wb.primary{background:#8a6010;color:#fdf4e3;border-color:transparent}
+.wb.primary:hover{background:#5a3c00}
+
+.forge-btn{width:100%;padding:.85rem;background:var(--deep);color:var(--gold-lt);border:none;border-radius:var(--radius);font-family:var(--font-display);font-size:.85rem;letter-spacing:.12em;font-weight:600;cursor:pointer;transition:background .15s,transform .1s}
+.forge-btn:hover{background:#1e1008}
+.forge-btn:active{transform:scale(.99)}
+.forge-btn:disabled{background:var(--aged);color:var(--grey);cursor:default}
+.lucky-btn{width:100%;padding:.6rem;background:transparent;border:1px solid var(--border);border-radius:var(--radius);font-family:var(--font-body);font-size:.85rem;font-style:italic;color:var(--grey);cursor:pointer;margin-top:.5rem;transition:all .12s}
+.lucky-btn:hover{border-color:var(--gold);color:var(--gold)}
+.lucky-btn:disabled{opacity:.4;cursor:default}
+
+.error-state{display:none;background:#fdf0f0;border:1px solid rgba(122,59,30,.35);border-radius:var(--radius);padding:.85rem 1rem;font-size:.88rem;color:var(--rust);line-height:1.5;margin-top:.5rem}
+.error-state.show{display:block}
+.error-state.toast{background:#f0f7e8;border-color:rgba(74,124,46,.35);color:#2a5010}
+
+/* Output */
+.output-panel{background:var(--vellum);border:1px solid var(--border);border-radius:var(--radius);min-height:400px;box-shadow:0 2px 12px var(--shadow),inset 0 1px 0 rgba(255,255,255,.6);display:flex;flex-direction:column}
+.output-header{padding:.9rem 1.2rem .7rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.output-title{font-family:var(--font-display);font-size:.72rem;letter-spacing:.1em;color:var(--grey);text-transform:uppercase}
+.out-actions{display:flex;gap:.4rem}
+.icon-btn{padding:.3rem .65rem;border:1px solid var(--border);border-radius:var(--radius);background:transparent;font-size:.75rem;font-family:var(--font-body);color:var(--grey);cursor:pointer;transition:all .1s}
+.icon-btn:hover{border-color:var(--gold);color:var(--gold)}
+.output-body{flex:1;padding:1.4rem 1.6rem;overflow-y:auto}
+
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:300px;gap:1rem;text-align:center;color:var(--aged)}
+.empty-state svg{opacity:.3}
+.empty-state p{font-family:var(--font-body);font-style:italic;font-size:.95rem;max-width:260px;line-height:1.6}
+
+.loading-state{display:none;flex-direction:column;align-items:center;justify-content:center;height:300px;gap:1.2rem}
+.loading-state.show{display:flex}
+.quill-anim svg{animation:quill-bob 1.8s ease-in-out infinite}
+@keyframes quill-bob{0%,100%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(8deg) translateY(-4px)}}
+.loading-phrase{font-family:var(--font-body);font-style:italic;color:var(--grey);font-size:1rem;text-align:center}
+
+.provider-badge{display:inline-flex;align-items:center;gap:.35rem;font-family:var(--font-display);font-size:.62rem;letter-spacing:.07em;color:var(--grey);text-transform:uppercase;margin-bottom:.9rem;padding:.25rem .6rem;border:1px solid var(--border);border-radius:20px}
+.story-text{display:none}
+.story-text.show{display:block}
+.story-title{font-family:var(--font-display);font-size:1.25rem;letter-spacing:.06em;color:var(--deep);margin-bottom:1.5rem;line-height:1.3;text-align:center}
+.story-prose{font-family:var(--font-prose);font-size:1.08rem;line-height:1.85;color:var(--ink);white-space:pre-wrap}
+.story-footer{margin-top:1.5rem;padding-top:.8rem;border-top:1px solid var(--border);font-size:.75rem;font-style:italic;color:var(--aged);text-align:center;line-height:1.5}
+
+.cursor{display:inline-block;width:2px;height:1em;background:var(--gold);animation:blink .9s step-end infinite;vertical-align:text-bottom;margin-left:1px}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+.site-footer{text-align:center;margin-top:3rem;padding-top:1.2rem;border-top:1px solid var(--border);font-size:.78rem;font-style:italic;color:var(--aged);line-height:1.6}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="site-header">
+  <div class="rune-bar" aria-hidden="true">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M10 2v16M6 6c0-2.2 1.8-4 4-4s4 1.8 4 4v2H6V6z"/></svg>
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 4h12M4 10h12M4 16h12"/><path d="M8 4v12M12 4v12"/></svg>
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="10" cy="10" r="7"/><path d="M10 4v12M4 10h12"/><circle cx="10" cy="10" r="2.5" fill="currentColor"/></svg>
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 4h12M4 16h12M4 4v12M16 4v12"/><path d="M7 7h6v6H7z"/></svg>
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M10 2v16M6 6c0-2.2 1.8-4 4-4s4 1.8 4 4v2H6V6z"/></svg>
+  </div>
+  <h1>Tolkien Story Forge</h1>
+  <p class="tagline">Tales wrought from the legendarium of Arda</p>
+  <span class="ornament">⸻ ✦ ⸻</span>
+</header>
+
+<!-- Provider & API config -->
+<div class="config-panel">
+  <div class="config-title">AI Provider &amp; Model</div>
+
+  <div class="provider-tabs" id="providerTabs">
+    <div class="ptab active" data-p="anthropic" onclick="selectProvider('anthropic')"><span class="dot"></span>Anthropic</div>
+    <div class="ptab" data-p="openai"    onclick="selectProvider('openai')"><span class="dot"></span>OpenAI</div>
+    <div class="ptab" data-p="gemini"    onclick="selectProvider('gemini')"><span class="dot"></span>Google Gemini</div>
+    <div class="ptab" data-p="mistral"   onclick="selectProvider('mistral')"><span class="dot"></span>Mistral</div>
+    <div class="ptab" data-p="custom"    onclick="selectProvider('custom')"><span class="dot"></span>Custom / Local</div>
+  </div>
+
+  <div class="config-row">
+    <div class="config-field">
+      <label for="apiKey">API Key</label>
+      <input type="password" id="apiKey" placeholder="Paste your key…" autocomplete="off" spellcheck="false"/>
+    </div>
+    <div class="config-field">
+      <label for="modelSelect">Model</label>
+      <select id="modelSelect"></select>
+    </div>
+    <button class="key-toggle-btn" onclick="toggleKeyVisibility()">Show</button>
+  </div>
+
+  <div class="custom-row" id="customRow">
+    <div class="config-field" style="margin-top:.6rem">
+      <label for="customEndpoint">Base URL (OpenAI-compatible)</label>
+      <input type="text" id="customEndpoint" placeholder="http://localhost:11434/v1" autocomplete="off"/>
+    </div>
+    <div class="config-field" style="margin-top:.5rem">
+      <label for="customModel">Model name</label>
+      <input type="text" id="customModel" placeholder="e.g. llama3.2, phi4, mistral" autocomplete="off"/>
+    </div>
+  </div>
+
+  <div class="config-note" id="configNote"></div>
+</div>
+
+<div class="forge-layout">
+  <div class="form-panel">
+    <div class="field">
+      <label class="field-label" for="chars">Characters <span class="req">*</span></label>
+      <input type="text" id="chars" placeholder="e.g. Aragorn, Pippin" autocomplete="off"/>
+      <div class="hint">Separate multiple characters with commas</div>
+    </div>
+    <div class="field">
+      <label class="field-label" for="setting">Setting <span style="font-weight:400;text-transform:none;font-size:.72rem;letter-spacing:0">(optional)</span></label>
+      <input type="text" id="setting" placeholder="e.g. Minas Tirith, Rivendell, Moria…" autocomplete="off"/>
+      <div class="hint">Leave blank to let the forge choose</div>
+    </div>
+    <div class="field">
+      <label class="field-label">Style <span class="req">*</span></label>
+      <div class="chip-row">
+        <div class="chip" data-v="Silmarillion" onclick="pickStyle(this)">Silmarillion</div>
+        <div class="chip" data-v="Lord of the Rings" onclick="pickStyle(this)">Lord of the Rings</div>
+        <div class="chip" data-v="The Hobbit" onclick="pickStyle(this)">The Hobbit</div>
+      </div>
+      <div class="hint">Mythic &amp; ancient · Epic &amp; lyrical · Warm &amp; adventurous</div>
+    </div>
+    <div class="field">
+      <label class="field-label">Tone <span class="req">*</span></label>
+      <div class="tone-grid">
+        <div class="tone-card" data-v="happy"       onclick="pickTone(this)"><div class="tone-name">Happy</div><div class="tone-desc">Hope, reunion, wonder</div></div>
+        <div class="tone-card" data-v="moderate"    onclick="pickTone(this)"><div class="tone-name">Moderate twist</div><div class="tone-desc">Bittersweet, unresolved</div></div>
+        <div class="tone-card" data-v="significant" onclick="pickTone(this)"><div class="tone-name">Significant twist</div><div class="tone-desc">Shock, revelation, cost</div></div>
+        <div class="tone-card" data-v="grim"        onclick="pickTone(this)"><div class="tone-name">Grim</div><div class="tone-desc">Loss, shadow, no comfort</div></div>
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Story length</label>
+      <div class="len-row">
+        <span style="font-size:.75rem;color:var(--grey)">Short</span>
+        <input type="range" id="lenSlider" min="0" max="2" step="1" value="1" oninput="updateLen()"/>
+        <span style="font-size:.75rem;color:var(--grey)">Long</span>
+        <span class="len-label" id="lenLabel">Standard (~450 words)</span>
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label" for="conditions">Specific conditions <span style="font-weight:400;text-transform:none;font-size:.72rem;letter-spacing:0">(optional)</span></label>
+      <textarea id="conditions" placeholder="e.g. A treachery revealed at dawn, a riddle contest, a farewell at the Grey Havens…"></textarea>
+    </div>
+    <div class="divider"></div>
+    <div class="warn-box" id="warnBox">
+      <div class="warn-title">⚠ Setting Improbability Detected</div>
+      <div id="warnText"></div>
+      <div class="warn-btns">
+        <button class="wb primary" onclick="useSuggested()">Use suggested setting</button>
+        <button class="wb" onclick="proceedAnyway()">Proceed anyway</button>
+      </div>
+    </div>
+    <div id="errorState" class="error-state"></div>
+    <button class="forge-btn" id="forgeBtn" onclick="handleForge()">Forge the Tale ↗</button>
+    <button class="lucky-btn" id="luckyBtn" onclick="feelingLucky()">✦ Fill with a random prompt from the legendarium</button>
+  </div>
+
+  <div class="output-panel">
+    <div class="output-header">
+      <span class="output-title">The Completed Tale</span>
+      <div class="out-actions">
+        <button class="icon-btn" onclick="copyStory()">Copy</button>
+        <button class="icon-btn" onclick="downloadStory()">Download</button>
+      </div>
+    </div>
+    <div class="output-body" id="outputBody">
+      <div class="empty-state" id="emptyState">
+        <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+          <path d="M28 8c-11 0-20 9-20 20s9 20 20 20 20-9 20-20S39 8 28 8z" stroke="#8a6c2a" stroke-width="1.5" fill="none"/>
+          <path d="M28 18v10l6 6" stroke="#8a6c2a" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M20 28h2M34 28h2M28 20v2M28 34v2" stroke="#8a6c2a" stroke-width="1" stroke-linecap="round"/>
+        </svg>
+        <p>Choose your characters, style, and tone — then let the forge kindle a tale from the legendarium.</p>
+      </div>
+      <div class="loading-state" id="loadingState">
+        <div class="quill-anim">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <path d="M36 6C26 6 14 16 12 36c4-6 8-8 14-8 0-8 4-16 10-22z" fill="#8a6c2a" opacity=".7"/>
+            <path d="M12 36l6-4" stroke="#8a6c2a" stroke-width="2" stroke-linecap="round"/>
+            <path d="M18 32c2 2 3 4 2 6" stroke="#8a6c2a" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="loading-phrase" id="loadingPhrase">The quill is moving across the page…</div>
+      </div>
+      <div class="story-text" id="storyText">
+        <div class="provider-badge" id="providerBadge"></div>
+        <div class="story-title" id="storyTitle"></div>
+        <div class="story-prose" id="storyProse"></div>
+        <div class="story-footer">An original tale inspired by J.R.R. Tolkien's legendarium. No copyrighted text is reproduced.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  Tolkien Story Forge · Works with Anthropic, OpenAI, Gemini, Mistral, and any OpenAI-compatible endpoint ·
+  Characters and place-names from Tolkien's Arda used for creative inspiration only
+</footer>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  PROVIDER DEFINITIONS
+// ═══════════════════════════════════════════════════════════
+
+const PROVIDERS = {
+  anthropic: {
+    label:'Anthropic',
+    keyPlaceholder:'sk-ant-api03-…',
+    keyHint:'Get a key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>. Never leaves your browser except to api.anthropic.com.',
+    models:[
+      {id:'claude-sonnet-4-20250514', label:'Claude Sonnet 4 (recommended)'},
+      {id:'claude-opus-4-5',          label:'Claude Opus 4.5'},
+      {id:'claude-haiku-4-5-20251001',label:'Claude Haiku 4.5 (fast)'},
+    ],
+    streamFormat:'anthropic',
+    endpoint:()=>'https://api.anthropic.com/v1/messages',
+    headers:(key)=>({'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}),
+    body:(model,prompt,maxTok,stream)=>({model,max_tokens:maxTok,stream,messages:[{role:'user',content:prompt}]}),
+  },
+  openai: {
+    label:'OpenAI',
+    keyPlaceholder:'sk-…',
+    keyHint:'Get a key at <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com</a>. Never leaves your browser except to api.openai.com.',
+    models:[
+      {id:'gpt-4o',      label:'GPT-4o (recommended)'},
+      {id:'gpt-4o-mini', label:'GPT-4o mini (fast)'},
+      {id:'gpt-4-turbo', label:'GPT-4 Turbo'},
+      {id:'o3-mini',     label:'o3-mini'},
+    ],
+    streamFormat:'openai',
+    endpoint:()=>'https://api.openai.com/v1/chat/completions',
+    headers:(key)=>({'Content-Type':'application/json','Authorization':'Bearer '+key}),
+    body:(model,prompt,maxTok,stream)=>({model,max_tokens:maxTok,stream,messages:[{role:'user',content:prompt}]}),
+  },
+  gemini: {
+    label:'Google Gemini',
+    keyPlaceholder:'AIza…',
+    keyHint:'Get a key at <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com</a>. Never leaves your browser except to googleapis.com.',
+    models:[
+      {id:'gemini-2.0-flash',  label:'Gemini 2.0 Flash (recommended)'},
+      {id:'gemini-1.5-pro',    label:'Gemini 1.5 Pro'},
+      {id:'gemini-1.5-flash',  label:'Gemini 1.5 Flash (fast)'},
+      {id:'gemini-2.0-flash-thinking-exp', label:'Gemini 2.0 Flash Thinking'},
+    ],
+    streamFormat:'gemini',
+    endpoint:(key,model,stream)=>stream
+      ?`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${key}`
+      :`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
+    headers:()=>({'Content-Type':'application/json'}),
+    body:(model,prompt,maxTok)=>({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:maxTok}}),
+  },
+  mistral: {
+    label:'Mistral',
+    keyPlaceholder:'Paste Mistral API key…',
+    keyHint:'Get a key at <a href="https://console.mistral.ai" target="_blank">console.mistral.ai</a>. Never leaves your browser except to api.mistral.ai.',
+    models:[
+      {id:'mistral-large-latest', label:'Mistral Large (recommended)'},
+      {id:'mistral-small-latest', label:'Mistral Small (fast)'},
+      {id:'open-mistral-nemo',    label:'Mistral Nemo (open)'},
+      {id:'codestral-latest',     label:'Codestral'},
+    ],
+    streamFormat:'openai',   // Mistral uses OpenAI-compatible SSE
+    endpoint:()=>'https://api.mistral.ai/v1/chat/completions',
+    headers:(key)=>({'Content-Type':'application/json','Authorization':'Bearer '+key}),
+    body:(model,prompt,maxTok,stream)=>({model,max_tokens:maxTok,stream,messages:[{role:'user',content:prompt}]}),
+  },
+  custom: {
+    label:'Custom / Local',
+    keyPlaceholder:'API key (leave blank for local models)',
+    keyHint:'Any OpenAI-compatible endpoint — Ollama, LM Studio, vLLM, Together AI, Groq, Fireworks, etc. Enter base URL below. Leave key blank for Ollama/LM Studio.',
+    models:[
+      {id:'',              label:'— enter model name below —'},
+      {id:'llama3.2',      label:'Llama 3.2 (Ollama)'},
+      {id:'llama3.1:70b',  label:'Llama 3.1 70B (Ollama)'},
+      {id:'mistral',       label:'Mistral 7B (Ollama)'},
+      {id:'mixtral',       label:'Mixtral (Ollama)'},
+      {id:'gemma3:27b',    label:'Gemma 3 27B (Ollama)'},
+      {id:'deepseek-r1:14b',label:'DeepSeek R1 14B (Ollama)'},
+      {id:'phi4',          label:'Phi-4 (Ollama)'},
+      {id:'qwen2.5:32b',   label:'Qwen 2.5 32B (Ollama)'},
+    ],
+    streamFormat:'openai',
+    endpoint:()=>{
+      const base=(document.getElementById('customEndpoint').value.trim()||'http://localhost:11434/v1').replace(/\/$/,'');
+      return base+'/chat/completions';
+    },
+    headers:(key)=>{
+      const h={'Content-Type':'application/json'};
+      if(key) h['Authorization']='Bearer '+key;
+      return h;
+    },
+    body:(model,prompt,maxTok,stream)=>{
+      const m=document.getElementById('customModel').value.trim()||model||'llama3.2';
+      return {model:m,max_tokens:maxTok,stream,messages:[{role:'user',content:prompt}]};
+    },
+  },
+};
+
+// ═══════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════
+
+let currentProvider='anthropic';
+let selStyle='',selTone='',proceedMode=null,suggestedSetting='',currentStory='';
+
+const LENGTHS=[
+  {label:'Short (~250 words)',   words:'220–280'},
+  {label:'Standard (~450 words)',words:'400–500'},
+  {label:'Long (~700 words)',    words:'650–750'},
+];
+
+const TONE_INSTRUCTIONS={
+  happy:      'End with resolution, warmth, or genuine hope. Victories may cost something but light wins.',
+  moderate:   'End on a bittersweet or unresolved note — something is lost or uncertain, but not catastrophic.',
+  significant:'Include a genuine shock, revelation, or sacrifice that reframes what came before. The cost is high and felt.',
+  grim:       "No comfort. Loss is final. Darkness is not redeemed. Tolkien's grief is never melodramatic, only heavy.",
+};
+
+const IMPROBABLE=[
+  {chars:['thorin','bilbo','frodo','sam','merry','pippin','gimli','aragorn','legolas','boromir','faramir','gandalf','saruman','gollum','treebeard','éowyn','eowyn','theoden'],
+   places:['aman','valinor','tol eressëa','tirion','alqualondë','beleriand','gondolin','nargothrond','doriath','angband'],
+   reason:'Third Age characters cannot reach Aman or the sunken First Age realms — closed by the reshaping of the world.',suggest:'Rivendell, Rohan, Gondor, or Mirkwood'},
+  {chars:['fëanor','feanor','fingolfin','finrod','lúthien','luthien','túrin','turin','beren','maedhros','maglor'],
+   places:['the shire','rohan','gondor','mirkwood','erebor'],
+   reason:'First Age figures belong to Beleriand, drowned at the War of Wrath. Third Age locations are anachronistic.',suggest:'Beleriand, Doriath, Gondolin, or Angband'},
+];
+
+const LOADING_PHRASES=[
+  'The quill is moving across the page…','Consulting the scrolls of Númenor…',
+  'The Flame of Anor illumines the darkness…',"Galadriel's mirror stirs…",
+  'The words come slowly, as they should…','Gathering the threads of fate…','Ink and starlight…',
+];
+
+// ═══════════════════════════════════════════════════════════
+//  PROVIDER SWITCHING
+// ═══════════════════════════════════════════════════════════
+
+function selectProvider(p){
+  currentProvider=p;
+  document.querySelectorAll('.ptab').forEach(t=>t.classList.toggle('active',t.dataset.p===p));
+  const cfg=PROVIDERS[p];
+  const sel=document.getElementById('modelSelect');
+  sel.innerHTML='';
+  cfg.models.forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=m.label;sel.appendChild(o)});
+  document.getElementById('apiKey').placeholder=cfg.keyPlaceholder;
+  document.getElementById('configNote').innerHTML=cfg.keyHint;
+  document.getElementById('customRow').classList.toggle('show',p==='custom');
+  const saved=sessionStorage.getItem('tsf_key_'+p);
+  document.getElementById('apiKey').value=saved||'';
+}
+
+document.getElementById('apiKey').addEventListener('input',e=>{
+  sessionStorage.setItem('tsf_key_'+currentProvider,e.target.value);
+});
+
+// ═══════════════════════════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════════════════════════
+
+function updateLen(){document.getElementById('lenLabel').textContent=LENGTHS[+document.getElementById('lenSlider').value].label}
+function pickStyle(el){document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');selStyle=el.dataset.v}
+function pickTone(el){document.querySelectorAll('.tone-card').forEach(c=>c.className='tone-card');el.classList.add('t-'+el.dataset.v);selTone=el.dataset.v}
+function setToneByValue(v){document.querySelectorAll('.tone-card').forEach(c=>{c.className='tone-card';if(c.dataset.v===v)c.classList.add('t-'+v)});selTone=v}
+function toggleKeyVisibility(){const i=document.getElementById('apiKey');const b=event.target;i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Show':'Hide'}
+
+let _errTimer=null;
+function showError(msg,isToast=false){
+  const el=document.getElementById('errorState');
+  el.textContent=msg;el.className='error-state show'+(isToast?' toast':'');
+  clearTimeout(_errTimer);_errTimer=setTimeout(()=>el.classList.remove('show'),5000);
+}
+
+function setLoading(on){
+  document.getElementById('forgeBtn').disabled=on;
+  document.getElementById('luckyBtn').disabled=on;
+  document.getElementById('loadingState').classList.toggle('show',on);
+  document.getElementById('emptyState').style.display=on?'none':'';
+}
+
+let phraseTimer=null;
+function startLoadingPhrases(){
+  let i=0;const el=document.getElementById('loadingPhrase');el.textContent=LOADING_PHRASES[0];
+  phraseTimer=setInterval(()=>{i=(i+1)%LOADING_PHRASES.length;el.textContent=LOADING_PHRASES[i]},2200);
+}
+function stopLoadingPhrases(){clearInterval(phraseTimer)}
+
+// ═══════════════════════════════════════════════════════════
+//  IMPROBABILITY
+// ═══════════════════════════════════════════════════════════
+
+function checkImprobability(){
+  const c=document.getElementById('chars').value.toLowerCase();
+  const s=document.getElementById('setting').value.toLowerCase();
+  if(!s.trim())return null;
+  for(const r of IMPROBABLE){
+    if(r.chars.some(x=>c.includes(x))&&r.places.some(x=>s.includes(x))){suggestedSetting=r.suggest;return r.reason}
+  }
+  return null;
+}
+function useSuggested(){document.getElementById('setting').value=suggestedSetting;document.getElementById('warnBox').classList.remove('show');proceedMode='suggested';doForge()}
+function proceedAnyway(){document.getElementById('warnBox').classList.remove('show');proceedMode='anyway';doForge()}
+
+// ═══════════════════════════════════════════════════════════
+//  PROMPTS
+// ═══════════════════════════════════════════════════════════
+
+function buildStoryPrompt(){
+  const chars  =document.getElementById('chars').value.trim();
+  const setting=document.getElementById('setting').value.trim();
+  const conds  =document.getElementById('conditions').value.trim();
+  const wrange =LENGTHS[+document.getElementById('lenSlider').value].words;
+  const nc=proceedMode==='anyway'?' The user chose a non-canonical setting deliberately — write the story but append one italicised line acknowledging it as an imagined departure from canon.':'';
+  return `Write a Tolkien-inspired story with the following parameters.
+
+Characters: ${chars}
+Setting: ${setting||'your choice, appropriate to the characters and era'}
+Style: ${selStyle}
+Tone: ${selTone} — ${TONE_INSTRUCTIONS[selTone]}
+Word count: ${wrange} words
+${conds?'Specific conditions: '+conds:''}${nc}
+
+Prose guidelines:
+- Silmarillion: elevated, mythic, third-person omniscient; deep time; Elvish cadences; no dialogue required
+- Lord of the Rings: lyrical, weighty, slow-burning; landscape and moral weight; occasional verse welcome
+- The Hobbit: warm, conversational, gently humorous; intimate; narrator may address the reader
+- Write the actual story with scene, atmosphere, and dialogue where appropriate. Do not summarise.
+- Draw authentically on Tolkien's lore, place-names, and world-building.
+- The tone instruction governs the emotional register and ending — honour it precisely.
+- Begin your response with the story title on the first line (no label prefix), then a blank line, then the story.`;
+}
+
+const LUCKY_PROMPT=`You are a Tolkien lore expert. Generate a random story prompt. Return ONLY valid JSON (no markdown, no backticks) with exactly these fields:
+{"characters":"1–3 canon Tolkien characters comma-separated","setting":"a specific canon location appropriate to those characters","style":"one of: Silmarillion | Lord of the Rings | The Hobbit","tone":"one of: happy | moderate | significant | grim","length":0,"conditions":"a vivid specific narrative seed 10–20 words"}
+Vary era, characters, tone. Set length to 0, 1, or 2. Ensure setting is canonically appropriate.`;
+
+// ═══════════════════════════════════════════════════════════
+//  STREAMING ENGINE
+// ═══════════════════════════════════════════════════════════
+
+function extractDelta(parsed,fmt){
+  try{
+    if(fmt==='anthropic') return parsed.type==='content_block_delta'&&parsed.delta?.type==='text_delta'?parsed.delta.text:'';
+    if(fmt==='gemini')    return parsed.candidates?.[0]?.content?.parts?.[0]?.text||'';
+    return parsed.choices?.[0]?.delta?.content||''; // openai-compatible
+  }catch(_){return ''}
+}
+
+function extractFull(data,fmt){
+  if(fmt==='anthropic') return (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+  if(fmt==='gemini')    return (data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+  return data.choices?.[0]?.message?.content||'';
+}
+
+async function callStream(p,key,model,prompt,maxTok,onDelta){
+  const cfg=PROVIDERS[p];
+  const url=typeof cfg.endpoint==='function'
+    ?(p==='gemini'?cfg.endpoint(key,model,true):cfg.endpoint())
+    :cfg.endpoint;
+  const headers=cfg.headers(key);
+  const bodyObj=cfg.body(model,prompt,maxTok,true);
+
+  const resp=await fetch(url,{method:'POST',headers,body:JSON.stringify(bodyObj)});
+  if(!resp.ok){
+    const err=await resp.json().catch(()=>({}));
+    throw new Error(err?.error?.message||err?.error?.status||`HTTP ${resp.status}`);
+  }
+
+  const reader=resp.body.getReader();
+  const dec=new TextDecoder();
+  let buf='',full='';
+  while(true){
+    const {done,value}=await reader.read();
+    if(done)break;
+    buf+=dec.decode(value,{stream:true});
+    const lines=buf.split('\n');buf=lines.pop();
+    for(const ln of lines){
+      if(!ln.startsWith('data: '))continue;
+      const raw=ln.slice(6).trim();
+      if(raw==='[DONE]')continue;
+      try{const d=JSON.parse(raw);const delta=extractDelta(d,cfg.streamFormat);if(delta){full+=delta;onDelta(full)}}catch(_){}
+    }
+  }
+  return full;
+}
+
+async function callFetch(p,key,model,prompt,maxTok){
+  const cfg=PROVIDERS[p];
+  const url=typeof cfg.endpoint==='function'
+    ?(p==='gemini'?cfg.endpoint(key,model,false):cfg.endpoint())
+    :cfg.endpoint;
+  const headers=cfg.headers(key);
+  const bodyObj=cfg.body(model,prompt,maxTok,false);
+  const resp=await fetch(url,{method:'POST',headers,body:JSON.stringify(bodyObj)});
+  if(!resp.ok){const err=await resp.json().catch(()=>({}));throw new Error(err?.error?.message||`HTTP ${resp.status}`)}
+  const data=await resp.json();
+  return extractFull(data,cfg.streamFormat);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════════════════════
+
+function renderStreamed(text){
+  const nl2=text.indexOf('\n\n');
+  if(nl2===-1){document.getElementById('storyTitle').textContent=text.trim()}
+  else{
+    document.getElementById('storyTitle').textContent=text.slice(0,nl2).trim();
+    const pe=document.getElementById('storyProse');
+    const cur=pe.querySelector('.cursor');
+    pe.textContent=text.slice(nl2+2);
+    if(cur)pe.appendChild(cur);
+  }
+  document.getElementById('outputBody').scrollTop=document.getElementById('outputBody').scrollHeight;
+}
+
+function renderFinal(text){
+  const nl2=text.indexOf('\n\n');
+  document.getElementById('storyTitle').textContent=nl2===-1?text.trim():text.slice(0,nl2).trim();
+  document.getElementById('storyProse').textContent=nl2===-1?'':text.slice(nl2+2);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  FORGE
+// ═══════════════════════════════════════════════════════════
+
+function handleForge(){
+  document.getElementById('errorState').classList.remove('show');
+  if(!document.getElementById('chars').value.trim()){showError('Please enter at least one character name.');return}
+  if(!selStyle){showError('Please choose a style.');return}
+  if(!selTone) {showError('Please choose a tone.');return}
+  const key=document.getElementById('apiKey').value.trim();
+  if(!key&&currentProvider!=='custom'){showError('Please enter an API key for the selected provider.');return}
+  const reason=checkImprobability();
+  if(reason&&!proceedMode){
+    document.getElementById('warnText').textContent=reason+' Suggested: '+suggestedSetting+'.';
+    document.getElementById('warnBox').classList.add('show');return;
+  }
+  doForge();
+}
+
+async function doForge(){
+  const key  =document.getElementById('apiKey').value.trim();
+  const model=document.getElementById('modelSelect').value;
+  const prompt=buildStoryPrompt();
+  proceedMode=null;
+
+  document.getElementById('storyText').classList.remove('show');
+  document.getElementById('emptyState').style.display='none';
+  setLoading(true);startLoadingPhrases();currentStory='';
+
+  try{
+    stopLoadingPhrases();setLoading(false);
+    document.getElementById('storyTitle').textContent='';
+    document.getElementById('storyProse').textContent='';
+    const cfg=PROVIDERS[currentProvider];
+    document.getElementById('providerBadge').textContent=`✦ ${cfg.label} · ${model||document.getElementById('customModel').value.trim()||'custom'}`;
+    document.getElementById('storyText').classList.add('show');
+
+    const pe=document.getElementById('storyProse');
+    const cursor=document.createElement('span');cursor.className='cursor';pe.appendChild(cursor);
+
+    let full='';
+    try{
+      full=await callStream(currentProvider,key,model,prompt,1500,renderStreamed);
+    }catch(e){
+      // Fallback to non-streaming (useful for some Gemini and custom endpoints)
+      cursor.remove();
+      pe.textContent='';document.getElementById('storyTitle').textContent='Fetching…';
+      full=await callFetch(currentProvider,key,model,prompt,1500);
+    }
+    cursor.remove();
+    currentStory=full;renderFinal(full);
+  }catch(err){
+    stopLoadingPhrases();setLoading(false);
+    document.getElementById('storyText').classList.remove('show');
+    document.getElementById('emptyState').style.display='';
+    showError('Error: '+err.message);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  FEELING LUCKY
+// ═══════════════════════════════════════════════════════════
+
+async function feelingLucky(){
+  const key=document.getElementById('apiKey').value.trim();
+  if(!key&&currentProvider!=='custom'){showError('Enter an API key first.');return}
+  const model=document.getElementById('modelSelect').value;
+  const btn=document.getElementById('luckyBtn');
+  const forge=document.getElementById('forgeBtn');
+  btn.disabled=forge.disabled=true;
+  btn.textContent='✦ The Valar are deciding your fate…';
+  try{
+    let text='';
+    try{text=await callStream(currentProvider,key,model,LUCKY_PROMPT,400,()=>{})}
+    catch(_){text=await callFetch(currentProvider,key,model,LUCKY_PROMPT,400)}
+    const clean=text.replace(/```json|```/g,'').trim();
+    const p=JSON.parse(clean);
+    document.getElementById('chars').value=p.characters||'';
+    document.getElementById('setting').value=p.setting||'';
+    document.getElementById('conditions').value=p.conditions||'';
+    if(p.style){document.querySelectorAll('.chip').forEach(c=>{c.classList.remove('active');if(c.dataset.v===p.style)c.classList.add('active')});selStyle=p.style}
+    if(p.tone)setToneByValue(p.tone);
+    if(typeof p.length==='number'&&p.length>=0&&p.length<=2){document.getElementById('lenSlider').value=p.length;updateLen()}
+    showError('Prompt filled from the legendarium.',true);
+  }catch(e){showError('The Flame of Anor flickered — '+e.message)}
+  finally{btn.disabled=forge.disabled=false;btn.textContent='✦ Fill with a random prompt from the legendarium'}
+}
+
+// ═══════════════════════════════════════════════════════════
+//  COPY / DOWNLOAD
+// ═══════════════════════════════════════════════════════════
+
+function copyStory(){
+  if(!currentStory)return;
+  navigator.clipboard?.writeText(currentStory).then(()=>showError('Copied to clipboard.',true)).catch(()=>showError('Could not copy — select and copy manually.'));
+}
+function downloadStory(){
+  if(!currentStory)return;
+  const blob=new Blob([currentStory],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;
+  const t=document.getElementById('storyTitle').textContent||'tale';
+  a.download=t.slice(0,60).replace(/[^a-z0-9 ]/gi,'').trim().replace(/\s+/g,'_')+'.txt';
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+
+// ── Init ──
+selectProvider('anthropic');
+</script>
+</body>
+</html>
